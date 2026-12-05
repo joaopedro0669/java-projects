@@ -14,7 +14,7 @@ public class ProcedimentoRealizado implements Faturavel {
     //se não tem código, ele ficará errado para sempre...
     public ProcedimentoRealizado(TipoProcedimento tipo, String descricao, LocalDateTime dataHora,
             double valorBase, double fatorAnimal) {
-        this.codigo = 0L;
+        this.codigo = null;
         this.tipo = tipo;
         this.descricao = descricao;
         this.dataHora = dataHora;

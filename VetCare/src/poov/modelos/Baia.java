@@ -19,12 +19,12 @@ public class Baia {
         this.situacao = SituacaoCadastro.ATIVO;
     }
 
-    public Baia(Long codigo, String identificacao, TipoBaia tipo) {
+    public Baia(Long codigo, String identificacao, TipoBaia tipo, boolean ocupada, SituacaoCadastro situacao) {
         this.codigo = codigo;
         this.identificacao = identificacao;
         this.tipo = tipo;
-        this.ocupada = false;
-        this.situacao = SituacaoCadastro.ATIVO;
+        this.ocupada = ocupada;
+        this.situacao = situacao;
     }
 
     public Long getCodigo() {
@@ -68,6 +68,9 @@ public class Baia {
     }
 
     public void inativar(){
-        situacao = SituacaoCadastro.INATIVO;
+        if(ocupada == false)
+            situacao = SituacaoCadastro.INATIVO;
+        else
+            throw new IllegalStateException("Impossível inativar uma baia ocupada.");
     }
 }

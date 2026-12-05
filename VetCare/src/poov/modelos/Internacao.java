@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -11,7 +12,7 @@ public class Internacao implements Faturavel {
     private Long codigo;
     private Animal animal;
     private Baia baia;
-    private String veterianarioResponsavel;
+    private String veterinarioResponsavel;
     private LocalDate dataEntrada;
     private LocalTime horaEntrada;
     private LocalDate dataSaida;
@@ -20,28 +21,26 @@ public class Internacao implements Faturavel {
     private double valorTotalFaturado;
     private List<ProcedimentoRealizado> procedimentos;
 
-    public Internacao(Animal animal, Baia baia, String veterianarioResponsavel, LocalDate dataEntrada,
-            LocalTime horaEntrada, LocalDate dataSaida, LocalTime horaSaida, StatusInternacao status,
-            double valorTotalFaturado) {
+    public Internacao(Animal animal, Baia baia, String veterinarioResponsavel, LocalDate dataEntrada,
+            LocalTime horaEntrada, LocalDate dataSaida, LocalTime horaSaida, StatusInternacao status) {
         this.animal = animal;
         this.baia = baia;
-        this.veterianarioResponsavel = veterianarioResponsavel;
+        this.veterinarioResponsavel = veterinarioResponsavel;
         this.dataEntrada = dataEntrada;
         this.horaEntrada = horaEntrada;
         this.dataSaida = dataSaida;
         this.horaSaida = horaSaida;
         this.status = status;
-        this.valorTotalFaturado = valorTotalFaturado;
+        this.valorTotalFaturado = 0.0;
         this.procedimentos = new LinkedList<>();
     }
 
-    public Internacao(Long codigo, Animal animal, Baia baia, String veterianarioResponsavel, LocalDate dataEntrada,
-            LocalTime horaEntrada, LocalDate dataSaida, LocalTime horaSaida, StatusInternacao status,
-            double valorTotalFaturado) {
+    public Internacao(Long codigo, Animal animal, Baia baia, String veterinarioResponsavel, LocalDate dataEntrada,
+            LocalTime horaEntrada, LocalDate dataSaida, LocalTime horaSaida, StatusInternacao status, double valorTotalFaturado) {
         this.codigo = codigo;
         this.animal = animal;
         this.baia = baia;
-        this.veterianarioResponsavel = veterianarioResponsavel;
+        this.veterinarioResponsavel = veterinarioResponsavel;
         this.dataEntrada = dataEntrada;
         this.horaEntrada = horaEntrada;
         this.dataSaida = dataSaida;
@@ -63,76 +62,44 @@ public class Internacao implements Faturavel {
         return animal;
     }
 
-    public void setAnimal(Animal animal) {
-        this.animal = animal;
-    }
-
     public Baia getBaia() {
         return baia;
     }
 
-    public void setBaia(Baia baia) {
-        this.baia = baia;
+    public String getVeterinarioResponsavel() {
+        return veterinarioResponsavel;
     }
 
-    public String getVeterianarioResponsavel() {
-        return veterianarioResponsavel;
-    }
-
-    public void setVeterianarioResponsavel(String veterianarioResponsavel) {
-        this.veterianarioResponsavel = veterianarioResponsavel;
+    public void setVeterinarioResponsavel(String veterinarioResponsavel) {
+        this.veterinarioResponsavel = veterinarioResponsavel;
     }
 
     public LocalDate getDataEntrada() {
         return dataEntrada;
     }
 
-    public void setDataEntrada(LocalDate dataEntrada) {
-        this.dataEntrada = dataEntrada;
-    }
-
     public LocalTime getHoraEntrada() {
         return horaEntrada;
-    }
-
-    public void setHoraEntrada(LocalTime horaEntrada) {
-        this.horaEntrada = horaEntrada;
     }
 
     public LocalDate getDataSaida() {
         return dataSaida;
     }
 
-    public void setDataSaida(LocalDate dataSaida) {
-        this.dataSaida = dataSaida;
-    }
-
     public LocalTime getHoraSaida() {
         return horaSaida;
-    }
-
-    public void setHoraSaida(LocalTime horaSaida) {
-        this.horaSaida = horaSaida;
     }
 
     public StatusInternacao getStatus() {
         return status;
     }
 
-    public void setStatus(StatusInternacao status) {
-        this.status = status;
-    }
-
     public double getValorTotalFaturado() {
         return valorTotalFaturado;
     }
 
-    public void setValorTotalFaturado(double valorTotalFaturado) {
-        this.valorTotalFaturado = valorTotalFaturado;
-    }
-
     public List<ProcedimentoRealizado> getProcedimentos() {
-        return procedimentos;
+        return Collections.unmodifiableList(procedimentos);
     }
 
     public ProcedimentoRealizado registrarProcedimento(TipoProcedimento tipo, String descricao, double valorBase){
@@ -148,12 +115,12 @@ public class Internacao implements Faturavel {
 
     public void carregarProcedimento(Long codigo, TipoProcedimento tipo, String descricao, LocalDateTime dataHora,
             double valorBase){
-        if(status == StatusInternacao.ATIVA)
-            procedimentos.add(new ProcedimentoRealizado(codigo, tipo, descricao, LocalDateTime.now(), valorBase, animal.getEspeciePorte().getFatorComplexidade()));
+        procedimentos.add(new ProcedimentoRealizado(codigo, tipo, descricao, dataHora, valorBase, animal.getEspeciePorte().getFatorComplexidade()));
     }
 
     public int calcularDiasInternado() {
-        int dias = (int) ChronoUnit.DAYS.between(dataSaida, dataEntrada);
+        LocalDate fim = (dataSaida != null) ? dataSaida : LocalDate.now();
+        int dias = (int) ChronoUnit.DAYS.between(dataEntrada, fim);
         
         return (dias > 0) ? dias : 1;
     }
@@ -170,8 +137,33 @@ public class Internacao implements Faturavel {
     
     // falta arrumar isso aq
     public String fecharContaHospitalar(StatusInternacao desfecho){
-        status = desfecho;
-        return "";
+        if(desfecho == StatusInternacao.ATIVA || desfecho == null)
+            return "Estado do desfecho inválido.";
+        if(status == StatusInternacao.ATIVA){
+            status = desfecho;
+            dataSaida = LocalDate.now();
+            horaSaida = LocalTime.now();
+            baia.liberar();
+
+            List<Faturavel> lista = new LinkedList<>();
+            lista.add(this);
+
+            for (Faturavel f : procedimentos){ lista.add(f); }
+
+            valorTotalFaturado = 0.0;
+            String retorno = "";
+
+            for (Faturavel f : lista){
+                retorno += f.gerarLinhaFatura() + "\n";
+                valorTotalFaturado += f.calcularCusto();
+            }
+
+            retorno += String.format("Total faturado: R$%.2f\n", valorTotalFaturado);
+            return retorno;
+        }
+        else{
+            return "Internação não ativa.";
+        }
     }
 
 }

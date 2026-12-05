@@ -23,14 +23,14 @@ public class Animal {
     }
 
     public Animal(Long codigo, String nome, String nomeTutor, String cpfTutor, String contatoTutor,
-            EspeciePorte especiePorte) {
+            EspeciePorte especiePorte, SituacaoCadastro situacao) {
         this.codigo = codigo;
         this.nome = nome;
         this.nomeTutor = nomeTutor;
         this.cpfTutor = cpfTutor;
         this.contatoTutor = contatoTutor;
         this.especiePorte = especiePorte;
-        this.situacao = SituacaoCadastro.ATIVO;
+        this.situacao = situacao;
     }
 
     public Long getCodigo() {
@@ -85,7 +85,7 @@ public class Animal {
         return situacao;
     }
 
-    void inativar(){
+    public void inativar(){
         situacao = SituacaoCadastro.INATIVO;
     }
 }
