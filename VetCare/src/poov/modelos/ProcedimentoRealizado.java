@@ -66,7 +66,7 @@ public class ProcedimentoRealizado implements Faturavel {
         //retorna texto formatado com data/hora, tipo, descrição e custo calculado. 
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-        return String.format("Data e hora: %s. Tipo: %s. Descrição: %s. Custo calculado: R$%.2f.\n", dataHora.format(formato), tipo.name(), descricao, calcularCusto());
+        return String.format("Data e hora: %s. Tipo: %s. Descrição: %s. Custo calculado: R$%.2f.", dataHora.format(formato), tipo.name(), descricao, calcularCusto());
         //return "Data e hora: " + dataHora.format(formato) + ". Tipo: " + tipo.name() + ". Descrição: " + descricao + ". Custo calculado: " + calcularCusto() + " reais.\n"
     }
 }
